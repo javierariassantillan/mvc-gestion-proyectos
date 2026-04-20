@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Gestión de Proyectos{% endblock %}</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f8f9fa;
+    }
+
+    h1, h2, h4 {
+      color: #333;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .nav {
+      margin-bottom: 30px;
+    }
+
+    .nav-item {
+      margin-right: 10px;
+    }
+
+    .nav-link {
+      color: #3498db;
+      font-weight: 500;
+    }
+
+    .nav-link:hover {
+      text-decoration: underline;
+    }
+
+    .card-section {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 25px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      margin-top: 20px;
+    }
+
+    .table th {
+      background-color: #343a40;
+      color: white;
+    }
+
+    .section-title {
+      margin-bottom: 20px;
+    }
+
+    .empty-message {
+      color: #6c757d;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Gestión de Proyectos</h1>
+      <ul class="nav">
+        <li class="nav-item"><a class="nav-link" href="/">Inicio</a></li>
+        <li class="nav-item"><a class="nav-link" href="/tasks">Tareas</a></li>
+        <li class="nav-item"><a class="nav-link" href="/employees">Empleados</a></li>
+        <li class="nav-item"><a class="nav-link" href="/projects">Proyectos</a></li>
+        <li class="nav-item"><a class="nav-link" href="/overdue-tasks">Tareas Atrasadas</a></li>
+      </ul>
+    </header>
+
+    <main>
+      {% if employees and tasks and projects %}
+      <div class="card-section">
+        <h2 class="section-title">Panel General</h2>
+
+        <h4>Empleados</h4>
+        {% if employees %}
+        <table class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for employee in employees %}
+            <tr>
+              <td>{{ employee.id }}</td>
+              <td>{{ employee.name or 'Empleado ' ~ employee.id }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="empty-message">No se encontraron empleados.</p>
+        {% endif %}
+
+        <h4 class="mt-4">Tareas</h4>
+        {% if tasks %}
+        <table class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Tarea</th>
+              <th>Estado</th>
+              <th>Fecha de Inicio</th>
+              <th>Días Estimados</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for task in tasks %}
+            <tr>
+              <td>{{ task.id }}</td>
+              <td>{{ task.name or 'Tarea ' ~ task.id }}</td>
+              <td>
+                {% if task.status == 'In progress' %}
+                  En progreso
+                {% elif task.status == 'Done' %}
+                  Finalizada
+                {% else %}
+                  {{ task.status }}
+                {% endif %}
+              </td>
+              <td>{{ task.start_date }}</td>
+              <td>{{ task.estimated_days }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="empty-message">No se encontraron tareas.</p>
+        {% endif %}
+
+        <h4 class="mt-4">Proyectos</h4>
+        {% if projects %}
+        <table class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Proyecto</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for project in projects %}
+            <tr>
+              <td>{{ project.id }}</td>
+              <td>{{ project.name or 'Proyecto ' ~ project.id }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="empty-message">No se encontraron proyectos.</p>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if tasks and not employees and not projects %}
+      <div class="card-section">
+        <h2 class="section-title">Tareas</h2>
+        <table class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Tarea</th>
+              <th>Estado</th>
+              <th>Fecha de Inicio</th>
+              <th>Días Estimados</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for task in tasks %}
+            <tr>
+              <td>{{ task.id }}</td>
+              <td>{{ task.name or 'Tarea ' ~ task.id }}</td>
+              <td>
+                {% if task.status == 'In progress' %}
+                  En progreso
+                {% elif task.status == 'Done' %}
+                  Finalizada
+                {% else %}
+                  {{ task.status }}
+                {% endif %}
+              </td>
+              <td>{{ task.start_date }}</td>
+              <td>{{ task.estimated_days }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      {% if employees and not tasks and not projects %}
+      <div class="card-section">
+        <h2 class="section-title">Empleados</h2>
+        <table class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for employee in employees %}
+            <tr>
+              <td>{{ employee.id }}</td>
+              <td>{{ employee.name or 'Empleado ' ~ employee.id }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      {% if projects and not tasks and not employees %}
+      <div class="card-section">
+        <h2 class="section-title">Proyectos</h2>
+        <table class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Proyecto</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for project in projects %}
+            <tr>
+              <td>{{ project.id }}</td>
+              <td>{{ project.name or 'Proyecto ' ~ project.id }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </main>
+
+    <footer class="mt-5">
+      <p>&copy; 2026 Sistema de Gestión - Desarrollado por Javier Arias</p>
+    </footer>
+  </div>
+</body>
+</html>
